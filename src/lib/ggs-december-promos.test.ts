@@ -48,7 +48,7 @@ describe('GGS December 2026 promos', () => {
   });
   it('booking rejects a non-Saturday and dates after expiry, and sends the right price to Beauty', () => {
     const order = promoOrder(get('creambath-reflexy'));
-    const fields = { ...emptyOrderFields(order), name: 'Nana', phone: '081234567890', date: '2026-12-05', time: '19:00' };
+    const fields = { ...emptyOrderFields(order), gender: 'wanita' as const, name: 'Nana', phone: '081234567890', date: '2026-12-05', time: '19:00' };
     const result = prepareOrder(order, fields, '2026-12-04');
     if (!result.ok) throw new Error(result.error);
     expect(result.number).toBe('6282342777723');

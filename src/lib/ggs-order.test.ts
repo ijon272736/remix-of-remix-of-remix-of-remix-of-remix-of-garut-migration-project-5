@@ -2,9 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { prepareOrder, emptyOrderFields, promoOrder, serviceOrder, type GgsOrder } from '../../scripts/ggs-hair-studio/order-message';
 
 const today = '2026-11-20';
-const fill = (order: GgsOrder, extra: Record<string, unknown> = {}) => ({ ...emptyOrderFields(order), name: 'Nana', phone: '081234567890', date: '2026-11-22', time: '14:00', ...extra });
+const fill = (order: GgsOrder, extra: Record<string, unknown> = {}) => ({ ...emptyOrderFields(order), gender: 'wanita' as const, name: 'Nana', phone: '081234567890', date: '2026-11-22', time: '14:00', ...extra });
 
 describe('GGS order form → WhatsApp message', () => {
+  it.each(['pria', 'wanita'] as const)('Home Service menerima pelanggan %s dan mengirim jenis kelamin ke admin Beauty', gender => {
+    const order: GgsOrder = { kind: 'home-service', studio: 'wanita', homeService: true, item: 'Massage 60 menit' };
+    const r = prepareOrder(order, fill(order, { gender, address: 'Jl. Ciledug No 12 Garut' }), today);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.number).toBe('6282342777723');
+    expect(r.text).toContain(`Jenis kelamin: ${gender === 'pria' ? 'Laki-laki (Cowok)' : 'Perempuan (Cewek)'}`);
+  });
+  it.each(['layanan', 'promo', 'produk', 'home-service', 'tim'] as const)('form %s harus memilih jenis kelamin', kind => {
+    const order: GgsOrder = { kind, studio: 'wanita', item: 'Layanan GGS' };
+    expect(prepareOrder(order, fill(order, { gender: '' }), today)).toEqual({ ok: false, error: 'Pilih jenis kelamin pelanggan.' });
+  });
   it('men\'s services go to the barber number with every filled section', () => {
     const order = serviceOrder({ name: 'Dewasa (only cut)', category: 'Hair Cut', price: 35000, durationMinutes: 30, audience: 'pria' }, 'Beranda');
     const r = prepareOrder(order, fill(order, { notes: 'Model taper' }), today);
@@ -70,7 +81,7 @@ describe('GGS order form → WhatsApp message', () => {
 
   it('a schedule tap opens the form with the employee, day and hour already filled in', () => {
     const order: GgsOrder = { kind: 'layanan', studio: 'pria', staffId: 'barber-1', date: '2026-12-05', time: '14:00', source: 'Jadwal Karyawan' };
-    const fields = { ...emptyOrderFields(order), name: 'Nana', phone: '081234567890', item: 'Potong rambut' };
+    const fields = { ...emptyOrderFields(order), gender: 'pria' as const, name: 'Nana', phone: '081234567890', item: 'Potong rambut' };
     expect(fields.date).toBe('2026-12-05');
     expect(fields.time).toBe('14:00');
     expect(fields.staffId).toBe('barber-1');

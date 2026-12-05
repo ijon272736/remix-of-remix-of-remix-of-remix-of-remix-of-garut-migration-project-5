@@ -11,7 +11,7 @@ export function GgsHomeMassage() {
         <div className="ggs-hm__overlay">
           <p className="ggs-hm__kicker">HOME SERVICE · MASSAGE</p>
           <h2 id="ggs-hm-title">Rileks tanpa<br /><em>keluar rumah.</em></h2>
-          <p className="ggs-hm__lead">Tim Terapis GGS datang ke rumahmu dengan perlengkapan lengkap.</p>
+          <p className="ggs-hm__lead">Untuk cowok & cewek. Tim Terapis GGS datang ke rumahmu dengan perlengkapan lengkap.</p>
           <button type="button" className="ggs-hm__cta" onClick={() => pesan()} data-testid="button-home-massage-cta">Panggil Terapis <span aria-hidden="true">→</span></button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { prepareOrder, serviceOrder } from './order-message';
 
 export const bookingRequestSchema = z.object({
   audience: z.enum(['pria', 'wanita']),
+  gender: z.enum(['', 'pria', 'wanita']),
   name: z.string().trim().min(2, 'Isi nama minimal 2 huruf.').max(80).regex(/^[^\x00-\x1f<>]+$/, 'Nama tidak valid.'),
   phone: z.string().trim().regex(/^\+?[0-9 ()-]{8,20}$/, 'Isi nomor WhatsApp yang valid.'),
   serviceId: z.string().min(1, 'Pilih layanan.'),
@@ -27,7 +28,7 @@ export function prepareBookingRequest(input: unknown, services: Service[], today
   const group = TEAM_GROUPS.find((g) => g.id === b.audience);
   if (b.staffId !== 'any' && !group?.members.some((m) => m.id === b.staffId)) return { ok: false as const, error: 'Pilih staf dari studio yang sesuai.' };
   return prepareOrder(serviceOrder(service, 'Halaman Booking'), {
-    studio: b.audience, name: b.name, phone: b.phone, item: service.name, staffId: b.staffId, date: b.date, time: b.time,
+    studio: b.audience, gender: b.gender, name: b.name, phone: b.phone, item: service.name, staffId: b.staffId, date: b.date, time: b.time,
     place: b.place, address: b.address, quantity: 1, notes: b.notes,
   }, today);
 }

@@ -68,3 +68,5 @@ use the editor.
 
 - GGS home-visit massage uses a dedicated tested service list, while nail art reads the live studio pricelist; why: visit bundles must not overwrite studio prices and nail prices must stay in sync.
 - Home-visit orders keep the durable booking step before an explicit WhatsApp-detail action and filter specialist choices by service category; why: saved requests survive abandoned WhatsApp messages and customers select the appropriate provider.
+- GGS homepage Home Service uses a scoped compact tabbed presentation with bounded price-list expansion, while the dedicated page retains full lists; why: keep the homepage short without hiding services or changing booking rules.
+- GGS customer gender is independent of studio selection and is included in WhatsApp data and the saved booking notes by both public forms; why: preserve customer details in existing admin and backup flows without changing service routing.

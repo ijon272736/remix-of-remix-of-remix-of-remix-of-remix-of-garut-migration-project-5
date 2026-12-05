@@ -84,7 +84,7 @@ export function GgsOrderSheet() {
         const response = await fetch('/api/public/ggs-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           id: requestId, studio, jenis: fields.place === 'rumah' ? 'home' : 'studio', sumber: 'web', status: 'baru',
           nama: fields.name, wa: fields.phone, tanggal: fields.date, jam: fields.time, layanan: effective.item || fields.item,
-          staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: fields.notes,
+          staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: [`Jenis kelamin: ${fields.gender === 'pria' ? 'Laki-laki (Cowok)' : 'Perempuan (Cewek)'}`, fields.notes].filter(Boolean).join('\n'),
         }) });
         const saved = await response.json();
         if (!response.ok || !saved.ok) throw new Error(saved.error || 'Booking belum tersimpan. Coba lagi.');
@@ -132,6 +132,8 @@ export function GgsOrderSheet() {
             <label>Nama<input ref={firstInput} required minLength={2} maxLength={80} autoComplete="name" value={fields.name} onChange={(e) => update('name', e.target.value)} data-testid="input-order-name" /></label>
             <label>No. WhatsApp<input required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="08xxxxxxxxxx" value={fields.phone} onChange={(e) => update('phone', e.target.value)} data-testid="input-order-phone" /></label>
           </div>
+          <label className="ggs-order__wide">Jenis kelamin<select required value={fields.gender} onChange={(e) => update('gender', e.target.value as GgsOrderFields['gender'])} data-testid="select-order-gender"><option value="">Pilih jenis kelamin</option><option value="pria">Laki-laki (Cowok)</option><option value="wanita">Perempuan (Cewek)</option></select></label>
+          {order.homeService && <p className="ggs-order__note">Home Service tersedia untuk cowok dan cewek.</p>}
           {product ? (
             <div className="ggs-order__grid">
               <label>Jumlah<input type="number" min={1} max={20} value={fields.quantity} onChange={(e) => update('quantity', Math.max(1, Math.min(20, Number(e.target.value) || 1)))} data-testid="input-order-qty" /></label>

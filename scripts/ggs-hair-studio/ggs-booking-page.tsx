@@ -11,7 +11,7 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
     const service = services.find((s) => String(s.id) === initialServiceId);
     const audience = params.get('studio') === 'pria' || service?.audience === 'pria' ? 'pria' : 'wanita';
     const model = params.get('model')?.slice(0, 100) || selectedHairStyle;
-    return { audience, name: '', phone: '', serviceId: initialServiceId, staffId: 'any', date: '', time: '', place: 'studio', address: '', notes: model ? `Model rambut: ${model}` : '' };
+    return { audience, gender: '', name: '', phone: '', serviceId: initialServiceId, staffId: 'any', date: '', time: '', place: 'studio', address: '', notes: model ? `Model rambut: ${model}` : '' };
   });
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -30,7 +30,7 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
     if (!result.ok) { setError(result.error); return; }
     setSending(true); setError('');
     try {
-      const response = await fetch('/api/public/ggs-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: requestId, studio: fields.audience, jenis: fields.place === 'rumah' ? 'home' : 'studio', sumber: 'web', status: 'baru', nama: fields.name, wa: fields.phone, tanggal: fields.date, jam: fields.time, layanan: service?.name ?? '', staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: fields.notes }) });
+      const response = await fetch('/api/public/ggs-booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: requestId, studio: fields.audience, jenis: fields.place === 'rumah' ? 'home' : 'studio', sumber: 'web', status: 'baru', nama: fields.name, wa: fields.phone, tanggal: fields.date, jam: fields.time, layanan: service?.name ?? '', staffId: fields.staffId === 'any' ? '' : fields.staffId, alamat: fields.place === 'rumah' ? fields.address : '', catatan: [`Jenis kelamin: ${fields.gender === 'pria' ? 'Laki-laki (Cowok)' : 'Perempuan (Cewek)'}`, fields.notes].filter(Boolean).join('\n') }) });
       const saved = await response.json();
       if (!response.ok || !saved.ok) throw new Error(saved.error || 'Booking belum tersimpan. Coba lagi.');
       setSuccess(true);
@@ -45,6 +45,7 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
         <fieldset><legend>01 / Data pelanggan</legend><div className="clearer-form-grid">
           <label>Nama pelanggan<input required minLength={2} maxLength={120} autoComplete="name" value={fields.name} onChange={(e) => update('name', e.target.value)} /></label>
           <label>Nomor WhatsApp<input required type="tel" minLength={8} maxLength={20} autoComplete="tel" placeholder="08xxxxxxxxxx" value={fields.phone} onChange={(e) => update('phone', e.target.value)} /></label>
+          <label className="clearer-form-wide">Jenis kelamin<select required value={fields.gender} onChange={(e) => update('gender', e.target.value)}><option value="">Pilih jenis kelamin</option><option value="pria">Laki-laki (Cowok)</option><option value="wanita">Perempuan (Cewek)</option></select></label>
         </div></fieldset>
         <fieldset><legend>02 / Layanan &amp; staf</legend><div className="clearer-form-grid">
           <label className="clearer-form-wide">Layanan {fields.audience === 'pria' ? 'cowok' : 'cewek'}<select aria-label={fields.audience === 'pria' ? 'Layanan cowok' : 'Layanan cewek'} required disabled={loading || !studioServices.length} value={fields.serviceId} onChange={(e) => update('serviceId', e.target.value)}><option value="">{loading ? 'Memuat layanan…' : 'Pilih layanan'}</option>{studioServices.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.priceLabel ?? `Rp${s.price.toLocaleString('id-ID')}`}</option>)}</select></label>
@@ -54,7 +55,7 @@ export function GgsBookingForm({ services, loading, initialServiceId, selectedHa
           <label>Tanggal kunjungan<input required type="date" min={today} value={fields.date} onChange={(e) => update('date', e.target.value)} /></label>
           <label>Jam kunjungan (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} /></label>
           <label className="clearer-form-wide">Tempat<select aria-label="Tempat" value={fields.place} onChange={(e) => update('place', e.target.value)}><option value="studio">Datang ke studio</option><option value="rumah">Home Service (ke rumah)</option></select></label>
-          {fields.place === 'rumah' && <label className="clearer-form-wide">Alamat Home Service<textarea required maxLength={300} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, patokan" value={fields.address} onChange={(e) => update('address', e.target.value)} /></label>}
+          {fields.place === 'rumah' && <><p className="clearer-form-wide">Home Service tersedia untuk cowok dan cewek.</p><label className="clearer-form-wide">Alamat Home Service<textarea required maxLength={300} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, patokan" value={fields.address} onChange={(e) => update('address', e.target.value)} /></label></>}
           <label className="clearer-form-wide">Catatan / model rambut (opsional)<textarea maxLength={500} placeholder="Model rambut, panjang rambut, atau kebutuhan khusus." value={fields.notes} onChange={(e) => update('notes', e.target.value)} /></label>
         </div></fieldset>
       </div>

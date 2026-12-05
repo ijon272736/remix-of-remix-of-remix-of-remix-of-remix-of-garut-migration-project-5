@@ -1,5 +1,11 @@
 # Roadmap
 
+- [ ] GGS: keterangan Home Service untuk cowok/cewek dan pilihan jenis kelamin di seluruh formulir pemesanan
+
+- [ ] GGS Home Service: ganti animasi Nail Art dengan foto layanan di beranda dan halaman Home Service
+
+- [x] GGS beranda: Home Service ringkas dengan pilihan Massage/Nail Art, daftar harga lipat, dan proporsi pas di ponsel, tablet, desktop
+
 - [x] GGS Home Service Massage: perbarui 12 layanan dan harga khusus panggilan
 - [x] GGS Home Service: ongkos ditanggung pelanggan; isi formulir lengkap, pilih terapis dan jadwal, kirim detail ke WhatsApp admin
 - [x] GGS beranda: rapikan Home Service Nail Art dan tampilkan harga pricelist asli

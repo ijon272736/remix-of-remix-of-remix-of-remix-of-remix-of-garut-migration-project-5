@@ -43,6 +43,7 @@ export const orderFieldsSchema = z.object({
   studio: z.enum(['pria', 'wanita']),
   name: z.string().trim().min(2, 'Isi nama minimal 2 huruf.').max(80, 'Nama terlalu panjang.').regex(/^[^\x00-\x1f<>]+$/, 'Nama tidak valid.'),
   phone: z.string().trim().regex(/^\+?[0-9 ()-]{8,20}$/, 'Isi nomor WhatsApp yang valid.'),
+  gender: z.enum(['', 'pria', 'wanita']),
   item: safeText(120),
   staffId: z.string().max(40),
   date: z.string(),
@@ -58,6 +59,7 @@ export const emptyOrderFields = (order: GgsOrder): GgsOrderFields => ({
   studio: order.studio,
   name: '',
   phone: '',
+  gender: '',
   item: order.item ?? '',
   staffId: order.staffId ?? 'any',
   date: order.date ?? '',
@@ -101,6 +103,7 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   const parsed = orderFieldsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Periksa isian formulir.' };
   const f = parsed.data;
+  if (!f.gender) return { ok: false, error: 'Pilih jenis kelamin pelanggan.' };
   const studio = order.chooseStudio ? f.studio : order.studio;
   const product = order.kind === 'produk';
   const item = (order.item ?? f.item).trim();
@@ -123,7 +126,7 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   }
   const s = STUDIO[studio];
   const sections: [string, Row[]][] = [
-    ['DATA PELANGGAN', [['Nama', f.name], ['No. WhatsApp', f.phone]]],
+    ['DATA PELANGGAN', [['Nama', f.name], ['No. WhatsApp', f.phone], ['Jenis kelamin', f.gender === 'pria' ? 'Laki-laki (Cowok)' : 'Perempuan (Cewek)']]],
     product
       ? ['PESANAN PRODUK', [
           ['Produk', item],

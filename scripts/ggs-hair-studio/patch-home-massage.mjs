@@ -4,13 +4,13 @@
 import fs from "node:fs";
 import path from "node:path";
 const app = process.argv[2];
-for (const f of ["ggs-home-massage.tsx", "ggs-home-massage-data.ts"]) fs.copyFileSync(new URL(`./${f}`, import.meta.url), path.join(app, "src", f));
+for (const f of ["ggs-home-massage.tsx", "ggs-home-massage-data.ts", "ggs-home-services.tsx", "ggs-home-services.css"]) fs.copyFileSync(new URL(`./${f}`, import.meta.url), path.join(app, "src", f));
 const file = path.join(app, "src/App.tsx");
 let s = fs.readFileSync(file, "utf8");
 const swap = (a, b) => { if (!s.includes(a)) throw new Error(`patch-home-massage: not found: ${a.slice(0, 60)}`); s = s.replace(a, b); };
-swap("import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\n", "import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\nimport { GgsHomeMassage } from './ggs-home-massage';\n");
+swap("import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\n", "import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\nimport { GgsHomeMassage } from './ggs-home-massage';\nimport { GgsHomeServices } from './ggs-home-services';\nimport './ggs-home-services.css';\n");
 swap("      <GgsNailArtVideo page />\n", "      <GgsHomeMassage />\n      <GgsNailArtVideo page />\n");
-swap("      <GgsNailArtVideo />\n", "      <GgsHomeMassage />\n\n      <GgsNailArtVideo />\n");
+swap("      <GgsNailArtVideo />\n", "      <GgsHomeServices />\n");
 fs.writeFileSync(file, s);
 const css = path.join(app, "src/homepage.css");
 const marker = "/* GGS home massage (patch-home-massage.mjs) */";

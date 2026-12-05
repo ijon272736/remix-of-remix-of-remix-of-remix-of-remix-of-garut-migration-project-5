@@ -21,7 +21,7 @@ describe('Harga Home Service Massage', () => {
   });
 });
 const order: GgsOrder = { kind: 'home-service', studio: 'wanita', item: 'Massage 60 menit', price: 'Rp90.000', category: 'Home Service Massage', homeService: true };
-const fields = { ...emptyOrderFields(order), name: 'Nana', phone: '081234567890', date: '2026-12-08', time: '14:00', address: 'Jl. Ciledug No. 12 Garut', staffId: 'massage-wanita', notes: 'Patokan gerbang hijau' };
+const fields = { ...emptyOrderFields(order), gender: 'wanita' as const, name: 'Nana', phone: '081234567890', date: '2026-12-08', time: '14:00', address: 'Jl. Ciledug No. 12 Garut', staffId: 'massage-wanita', notes: 'Patokan gerbang hijau' };
 it('massage wajib memilih terapis, bukan hairstylist atau siapa saja', () => {
   expect(prepareOrder(order, { ...fields, staffId: 'any' }, '2026-12-05').ok).toBe(false);
   expect(prepareOrder(order, { ...fields, staffId: 'eca' }, '2026-12-05').ok).toBe(false);

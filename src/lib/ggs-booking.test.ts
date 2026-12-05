@@ -2,8 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { prepareBookingRequest } from '../../scripts/ggs-hair-studio/booking-request';
 import { TEAM_GROUPS } from '../../scripts/ggs-hair-studio/team-data';
 const services = [{ id: 1, audience: 'pria', name: 'Potong rambut', price: 35000, durationMinutes: 0 }, { id: 2, audience: 'wanita', name: 'Cuci blow', price: 50000, durationMinutes: 0 }];
-const booking = { audience: 'pria', name: 'Nana', phone: '081234567890', serviceId: '1', staffId: 'any', date: '2026-11-22', time: '13:30', notes: 'Model taper' };
+const booking = { audience: 'pria', gender: 'pria', name: 'Nana', phone: '081234567890', serviceId: '1', staffId: 'any', date: '2026-11-22', time: '13:30', notes: 'Model taper' };
 describe('GGS detailed booking', () => {
+  it('booking wajib jenis kelamin dan meneruskannya ke WhatsApp', () => {
+    expect(prepareBookingRequest({ ...booking, gender: '' }, services, '2026-11-19').ok).toBe(false);
+    const r = prepareBookingRequest({ ...booking, gender: 'wanita' }, services, '2026-11-19');
+    if (!r.ok) throw new Error(r.error);
+    expect(r.text).toContain('Jenis kelamin: Perempuan (Cewek)');
+    expect(r.number).toBe('6281333359200');
+  });
   it('sends men to the barber and includes customer phone, time and staff', () => {
     const staff = TEAM_GROUPS.find((g) => g.id === 'pria')?.members[0];
     const result = prepareBookingRequest({ ...booking, staffId: staff?.id }, services, '2026-11-19');
