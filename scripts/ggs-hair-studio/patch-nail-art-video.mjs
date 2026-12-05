@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 const app = process.argv[2];
+fs.copyFileSync(new URL("./ggs-home-nail.tsx", import.meta.url), path.join(app, "src/ggs-home-nail.tsx"));
 const file = path.join(app, "src/App.tsx");
 let s = fs.readFileSync(file, "utf8");
 const swap = (from, to) => {
@@ -15,7 +16,7 @@ const VIDEO = "/videos/nail-art-teteh-motor.mp4";
 const POSTER = "/videos/nail-art-teteh-motor-poster.webp";
 
 swap("import { GgsBookingForm } from './ggs-booking-page';\n",
-  "import { GgsBookingForm } from './ggs-booking-page';\nimport { ggsWhatsAppUrl as nailArtWaUrl } from './ggs-whatsapp';\n");
+  "import { GgsBookingForm } from './ggs-booking-page';\nimport { ggsWhatsAppUrl as nailArtWaUrl } from './ggs-whatsapp';\nimport { GgsHomeNail } from './ggs-home-nail';\n");
 
 const component = `
 const NAIL_ART_WA_TEXT = 'Halo GGS, saya ingin pesan *GGS Home Service*. Layanan dan alamat saya: ';
@@ -55,12 +56,13 @@ function GgsNailArtVideo({ page = false }: { page?: boolean }) {
         )}
       </div>
       <div className="ggs-nailart__copy">
-        <p className="clearer-kicker">PERAWATAN DI RUMAH</p>
-        <h2 id={page ? 'nailart-title-page' : 'nailart-title'}>GGS<br /><em>Home Service.</em></h2>
-        <p>Perawatan rambut, kecantikan, dan nail art langsung di rumah. Pilih layananmu, tim GGS siap datang.</p>
+        <p className="clearer-kicker">HOME SERVICE · NAIL ART</p>
+        <h2 id={page ? 'nailart-title-page' : 'nailart-title'}>Nail Art<br /><em>di rumahmu.</em></h2>
+        <p>Kuku cantik tanpa keluar rumah. Nailist GGS Beauty datang membawa perlengkapan lengkap. Harga layanan mengikuti pricelist asli GGS Beauty.</p>
         <a href={nailArtWaUrl(NAIL_ART_WA_TEXT)} target="_blank" rel="noreferrer" className="clearer-primary-button" data-testid="link-nail-art-whatsapp">
-          Panggil Sekarang <ArrowRight size={17} aria-hidden="true" />
+          Panggil Nailist <ArrowRight size={17} aria-hidden="true" />
         </a>
+        <GgsHomeNail />
       </div>
     </section>
   );
@@ -81,7 +83,7 @@ const marker = "/* GGS nail art video (patch-nail-art-video.mjs) */";
 const c = fs.readFileSync(css, "utf8");
 if (!c.includes(marker)) fs.writeFileSync(css, c + `
 ${marker}
-.ggs-nailart { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 440px); justify-content: center; align-items: center; gap: 40px; border-top: 1px solid var(--clearer-line); background: var(--clearer-paper-deep); }
+.ggs-nailart { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 650px); justify-content: center; align-items: center; gap: 40px; border-top: 1px solid var(--clearer-line); background: var(--clearer-paper-deep); }
 .ggs-nailart--page { margin: 0 0 40px; border: 0; background: none; justify-content: start; }
 .ggs-nailart__frame { position: relative; width: 100%; max-width: 210px; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 8px; background: var(--clearer-ink); }
 .ggs-nailart__frame video { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
@@ -91,6 +93,11 @@ ${marker}
 .ggs-nailart__copy h2 { margin: 0; font: 500 48px/1.06 'Cormorant Garamond', serif; letter-spacing: 0; }
 .ggs-nailart__copy h2 em { color: var(--clearer-accent); font-weight: 400; }
 .ggs-nailart__copy > p:not(.clearer-kicker) { margin: 18px 0 24px; color: var(--clearer-muted); font-size: 15px; line-height: 1.6; max-width: 420px; }
+.ggs-hn { margin-top: 28px; text-align: left; }
+.ggs-hn__heading { font-size: 14px; font-weight: 700; color: var(--clearer-accent); margin: 0 0 12px; }
+.ggs-hn .ggs-hm__item { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; }
+.ggs-hn .ggs-hm__name { font-size: 20px; }
+.ggs-hn .ggs-hm__note { margin-top: 16px; line-height: 1.6; }
 @media (max-width: 699px) {
   .ggs-nailart { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 24px; }
   .ggs-nailart__frame { max-width: 160px; }

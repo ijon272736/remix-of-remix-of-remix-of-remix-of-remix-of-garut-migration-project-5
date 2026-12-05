@@ -1,6 +1,6 @@
 // Owner request: "Home Service Massage" (Tim Terapis, harga normal, ongkos menyesuaikan) placed high
 // on the GGS home page, right after the hero/quick menu, above the Home Service video.
-// Prices come from the live women's price list. Runs after patch-jadwal.mjs.
+// Massage uses dedicated home-visit prices; nail art follows the live pricelist. Runs after patch-jadwal.mjs.
 import fs from "node:fs";
 import path from "node:path";
 const app = process.argv[2];
@@ -9,6 +9,7 @@ const file = path.join(app, "src/App.tsx");
 let s = fs.readFileSync(file, "utf8");
 const swap = (a, b) => { if (!s.includes(a)) throw new Error(`patch-home-massage: not found: ${a.slice(0, 60)}`); s = s.replace(a, b); };
 swap("import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\n", "import { GgsOrderSheet, openGgsOrder } from './ggs-order-sheet';\nimport { GgsHomeMassage } from './ggs-home-massage';\n");
+swap("      <GgsNailArtVideo page />\n", "      <GgsHomeMassage />\n      <GgsNailArtVideo page />\n");
 swap("      <GgsNailArtVideo />\n", "      <GgsHomeMassage />\n\n      <GgsNailArtVideo />\n");
 fs.writeFileSync(file, s);
 const css = path.join(app, "src/homepage.css");
@@ -37,7 +38,7 @@ ${marker}
 .ggs-hm__item:hover { background: var(--clearer-paper-deep); padding-left: 12px; }
 .ggs-hm__no { font: 500 13px/1 'Cormorant Garamond', serif; color: var(--clearer-accent); width: 22px; }
 .ggs-hm__text { display: grid; min-width: 0; }
-.ggs-hm__name { font: 500 22px/1.15 'Cormorant Garamond', serif; }
+.ggs-hm__name { overflow-wrap: anywhere; font: 500 22px/1.15 'Cormorant Garamond', serif; }
 .ggs-hm__desc { font-size: 12px; color: var(--clearer-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ggs-hm__price { font-size: 14px; font-weight: 700; color: var(--clearer-accent); white-space: nowrap; }
 .ggs-hm__arrow { color: var(--clearer-muted); transition: transform .2s; }

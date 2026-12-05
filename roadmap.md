@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] GGS Home Service Massage: perbarui 12 layanan dan harga khusus panggilan
+- [x] GGS Home Service: ongkos ditanggung pelanggan; isi formulir lengkap, pilih terapis dan jadwal, kirim detail ke WhatsApp admin
+- [x] GGS beranda: rapikan Home Service Nail Art dan tampilkan harga pricelist asli
+
 - [x] GGS admin: menu Booking untuk catat booking masuk dan booking yang dibuat admin
 - [x] GGS admin: menu khusus Home Service
 - [x] GGS web: formulir pelanggan langsung masuk ke admin, selain pencatatan WhatsApp oleh admin

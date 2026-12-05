@@ -8,6 +8,7 @@ import { openGgsWhatsApp } from './ggs-whatsapp';
 import pricelistPria from './pricelist-pria.json';
 import pricelistWanita from './pricelist-wanita.json';
 import { useGgsLive } from './ggs-cms-live';
+import { HOME_MASSAGE, ONGKOS_HOME_SERVICE, homeNailServices } from './ggs-home-massage-data';
 
 const EVENT = 'ggs-order';
 const SAVED = 'ggs-order-contact';
@@ -65,8 +66,10 @@ export function GgsOrderSheet() {
   const s = STUDIO[studio];
   const product = order.kind === 'produk';
   const editableItem = !order.item;
+  const massage = order.category === 'Home Service Massage';
+  const nail = order.category === 'Home Service Nail Art';
   const group = TEAM_GROUPS.find((g) => g.id === studio);
-  const list = editableItem ? (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title }))) : [];
+  const list = editableItem && massage ? HOME_MASSAGE.map((s) => ({ name: s.name, price: s.price.toLocaleString('id-ID'), category: 'Home Service Massage' })) : editableItem && nail ? homeNailServices(liveLayanan.wanita).map((s) => ({ ...s, category: 'Home Service Nail Art' })) : editableItem ? (liveLayanan[studio] as Section[]).flatMap((section) => section.items.map(([name, price]) => ({ name, price, category: section.title }))) : [];
   const typed = list.find((x) => x.name.toLowerCase() === fields.item.trim().toLowerCase());
   const effective: GgsOrder = editableItem && typed ? { ...order, category: typed.category, price: `Rp${typed.price}` } : order;
   const update = <K extends keyof GgsOrderFields>(key: K, value: GgsOrderFields[K]) => { setFields((old) => (old ? { ...old, [key]: value } : old)); setError(''); };
@@ -85,7 +88,7 @@ export function GgsOrderSheet() {
         }) });
         const saved = await response.json();
         if (!response.ok || !saved.ok) throw new Error(saved.error || 'Booking belum tersimpan. Coba lagi.');
-        setSuccess('Booking sudah masuk ke admin. Tunggu konfirmasi dari studio.');
+        setSuccess(order.homeService ? 'Booking tersimpan. Kirim detail ke WhatsApp admin untuk konfirmasi jadwal dan ongkos.' : 'Booking sudah masuk ke admin. Tunggu konfirmasi dari studio.');
       } catch (e) { setError(e instanceof Error ? e.message : 'Booking belum tersimpan.'); return; }
       finally { setSending(false); }
     }
@@ -141,8 +144,8 @@ export function GgsOrderSheet() {
                 <label>Jam (WIB)<input required type="time" value={fields.time} onChange={(e) => update('time', e.target.value)} data-testid="input-order-time" /></label>
               </div>
               <div className="ggs-order__grid">
-                <label>Staf pilihan<select value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">Siapa saja yang tersedia</option>{group?.members.map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
-                <label>Tempat<select value={fields.place} onChange={(e) => update('place', e.target.value as 'studio' | 'rumah')} data-testid="select-order-place"><option value="studio">Datang ke studio</option><option value="rumah">Home Service (ke rumah)</option></select></label>
+                <label>{massage ? 'Terapis pilihan' : nail ? 'Nailist pilihan' : 'Staf pilihan'}<select required={massage || nail} value={fields.staffId} onChange={(e) => update('staffId', e.target.value)} data-testid="select-order-staff"><option value="any">{massage ? "Pilih terapis" : nail ? "Pilih nailist" : "Siapa saja yang tersedia"}</option>{group?.members.filter((m) => massage ? m.role === "Terapis" : nail ? m.role === "Nailist" : true).map((m) => <option key={m.id} value={m.id}>{m.name ?? m.role} · {m.role}</option>)}</select></label>
+                <label>Tempat<select disabled={order.homeService} value={fields.place} onChange={(e) => update('place', e.target.value as 'studio' | 'rumah')} data-testid="select-order-place"><option value="studio">Datang ke studio</option><option value="rumah">Home Service (ke rumah)</option></select></label>
               </div>
             </>
           )}
@@ -150,8 +153,9 @@ export function GgsOrderSheet() {
             <label className="ggs-order__wide">{product ? 'Alamat pengiriman' : 'Alamat Home Service'}<textarea required rows={2} maxLength={300} placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, patokan" value={fields.address} onChange={(e) => update('address', e.target.value)} data-testid="input-order-address" /></label>
           )}
           <label className="ggs-order__wide"><span>Catatan <span className="ggs-order__opt">(opsional)</span></span><textarea rows={2} maxLength={500} placeholder={product ? 'Varian, warna, atau pertanyaan' : 'Model, panjang rambut, warna kuku, atau kebutuhan khusus'} value={fields.notes} onChange={(e) => update('notes', e.target.value)} data-testid="input-order-notes" /></label>
+          {order.homeService && <p className="ggs-order__note">{ONGKOS_HOME_SERVICE}</p>}
           {error && <p role="alert" className="ggs-order__error">{error}</p>}
-          {success ? <><p role="status" className="ggs-order__note">{success}</p><button type="button" className="clearer-primary-button ggs-order__send" onClick={() => { const r = prepareOrder(effective, fields, today); if (r.ok) openGgsWhatsApp(r.text, r.number); }}><MessageCircle size={18} />Lanjut WhatsApp</button></> : <button type="submit" disabled={sending} className="clearer-primary-button ggs-order__send" data-testid="button-order-send"><ArrowRight size={18} aria-hidden="true" />{sending ? 'Mengirim…' : product ? 'Kirim ke WhatsApp' : 'Kirim booking'}</button>}
+          {success ? <><p role="status" className="ggs-order__note">{success}</p><button type="button" className="clearer-primary-button ggs-order__send" onClick={() => { const r = prepareOrder(effective, fields, today); if (r.ok) openGgsWhatsApp(r.text, r.number); }}><MessageCircle size={18} />Kirim detail ke WhatsApp admin</button></> : <button type="submit" disabled={sending} className="clearer-primary-button ggs-order__send" data-testid="button-order-send"><ArrowRight size={18} aria-hidden="true" />{sending ? 'Mengirim…' : product ? 'Kirim ke WhatsApp' : order.homeService ? 'Simpan booking & lanjut WhatsApp' : 'Kirim booking'}</button>}
           <p className="ggs-order__note">{product ? 'Pesanan produk dikonfirmasi melalui WhatsApp.' : 'Booking perlu dikonfirmasi oleh studio.'}</p>
         </form>
       </div>

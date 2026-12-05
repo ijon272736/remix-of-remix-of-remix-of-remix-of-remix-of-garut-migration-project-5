@@ -2,6 +2,7 @@
 // Nothing is saved online: the message opens in the studio's WhatsApp and the studio confirms there.
 import { z } from 'zod';
 import { TEAM_GROUPS } from './team-data';
+import { ONGKOS_HOME_SERVICE } from './ggs-home-massage-data';
 import { discountDateAllowed, discountOfferPrice } from './diskon';
 
 export type GgsStudio = 'pria' | 'wanita';
@@ -106,6 +107,9 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
   if (item.length < 2) return { ok: false, error: product ? 'Tulis produk yang ingin dipesan.' : 'Tulis layanan yang diinginkan.' };
   const staff = f.staffId === 'any' ? null : staffLabel(studio, f.staffId);
   if (!product && f.staffId !== 'any' && !staff) return { ok: false, error: 'Pilih staf dari studio yang sesuai.' };
+  const specialist = order.category === 'Home Service Massage' ? 'Terapis' : order.category === 'Home Service Nail Art' ? 'Nailist' : null;
+  if (specialist && !TEAM_GROUPS.find((g) => g.id === studio)?.members.some((m) => m.id === f.staffId && m.role === specialist)) return { ok: false, error: `Pilih ${specialist.toLowerCase()} untuk layanan ini.` };
+  if (order.homeService && f.place !== 'rumah') return { ok: false, error: 'Home Service harus dilakukan di alamat pelanggan.' };
   const toHome = f.place === 'rumah';
   if (toHome && f.address.length < 10) return { ok: false, error: product ? 'Tulis alamat pengiriman lengkap.' : 'Tulis alamat lengkap untuk Home Service.' };
   let when: string | null = null;
@@ -134,7 +138,8 @@ export function prepareOrder(order: GgsOrder, input: GgsOrderFields, today: stri
           ['Harga', order.price],
           ['Keterangan promo', order.promo],
           ['Durasi', order.duration],
-          ['Staf pilihan', staff ?? 'Siapa saja yang tersedia'],
+          [specialist === 'Terapis' ? 'Terapis pilihan' : 'Staf pilihan', staff ?? 'Siapa saja yang tersedia'],
+          ['Ongkos kunjungan', toHome ? ONGKOS_HOME_SERVICE : null],
         ]],
     product
       ? ['PENGAMBILAN', [['Cara terima', toHome ? 'Diantar ke alamat' : 'Ambil di studio']]]

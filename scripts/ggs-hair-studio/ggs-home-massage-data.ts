@@ -1,18 +1,18 @@
-// Home Service Massage on the GGS home page: each offered service points at a pricelist
-// row (by name, case-insensitive) so the shown price is the normal price list price.
+// Dedicated home-visit prices; studio prices remain unchanged.
 export const HOME_MASSAGE = [
-  { name: 'Massage', match: 'Full body massage 60 menit' },
-  { name: 'Reflexy', match: 'Reflexion 60 menit' },
-  { name: 'Totok Wajah', match: 'Totok wajah + masker 45 menit' },
-  { name: 'Scrub masker', match: 'Lulur + masker' },
-  { name: 'Lulur', match: 'Lulur scrub badan' },
-  { name: 'Kerok', match: 'Kerok' },
-  { name: 'Bekam', match: 'Bekam full body' },
+  { name: 'Massage 60 menit', price: 90000 },
+  { name: 'Massage 90 menit', price: 120000 },
+  { name: 'Massage & reflexology', price: 140000 },
+  { name: 'Massage, refleksi & totok wajah', price: 200000 },
+  { name: 'Massage, refleksi & scrub', price: 200000 },
+  { name: 'Massage, refleksi & kerok', price: 195000 },
+  { name: 'Massage, scrub & masker badan', price: 180000 },
+  { name: 'Refleksi 60 menit', price: 95000 },
+  { name: 'Kerok', price: 50000 },
+  { name: 'Bekam kering', price: 50000 },
+  { name: 'Massage & bekam kering', price: 130000 },
+  { name: 'Full bekam kering', price: 120000 },
 ];
-type Section = { title: string; items: string[][] };
-/** Price label from the (live) women's price list, or '' when the list has no such row. */
-export function hargaMassage(list: Section[], match: string) {
-  const m = match.toLowerCase();
-  for (const s of list) for (const [n, p] of s.items) if (n?.trim().toLowerCase() === m) return p ?? '';
-  return '';
-}
+export const ONGKOS_HOME_SERVICE = 'Ongkos kunjungan ditanggung pelanggan. Nominal menyesuaikan jarak dan dikonfirmasi admin.';
+export type NailSection = { group?: string; title: string; items: string[][] };
+export const homeNailServices = (list: NailSection[]) => list.filter((s) => s.group === 'Nail Art' || s.title === 'Nail Art & Design').flatMap((s) => s.items.flatMap(([name, price]) => name && price ? [{ name, price, category: s.title }] : []));

@@ -37,7 +37,7 @@ swap("onClick={(event) => { event.preventDefault(); openGgsWhatsApp(homeServiceW
 
 // Home Service video: customers choose the studio and service in the shared form.
 swap("<a href={nailArtWaUrl(NAIL_ART_WA_TEXT)} target=\"_blank\" rel=\"noreferrer\" className=\"clearer-primary-button\" data-testid=\"link-nail-art-whatsapp\">",
-  "<a href={nailArtWaUrl(NAIL_ART_WA_TEXT)} target=\"_blank\" rel=\"noreferrer\" className=\"clearer-primary-button\" onClick={(event) => { event.preventDefault(); openGgsOrder({ kind: 'home-service', studio: 'wanita', chooseStudio: true, homeService: true, source: page ? 'GGS Home Service · Animasi' : 'Beranda · GGS Home Service' }); }} data-testid=\"link-nail-art-whatsapp\">");
+  "<a href={nailArtWaUrl(NAIL_ART_WA_TEXT)} target=\"_blank\" rel=\"noreferrer\" className=\"clearer-primary-button\" onClick={(event) => { event.preventDefault(); openGgsOrder({ kind: 'home-service', studio: 'wanita', homeService: true, category: 'Home Service Nail Art', source: page ? 'GGS Home Service · Nail Art' : 'Beranda · Nail Art' }); }} data-testid=\"link-nail-art-whatsapp\">");
 
 // Discount tickets.
 swap("onClick={() => openGgsWhatsApp(discountWaText(deal), whatsappFor({ audience: deal.audience }))}",

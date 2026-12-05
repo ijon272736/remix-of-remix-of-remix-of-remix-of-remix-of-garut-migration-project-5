@@ -65,3 +65,6 @@ use the editor.
 
 - GGS public pricelists and order suggestions use the same live CMS service lists as admin and cashier; team photos come from one shared team data module with CDN paths preserved; why: changed prices and portraits must match everywhere.
 - GGS booking clash, week calendar and new-web-booking detection live as tested helpers in `src/lib/ggs-booking.ts`; "Ke Kasir" only pre-fills the cashier (no sale saved until the admin pays); why: list, calendar and alerts agree and bookings never create sales on their own.
+
+- GGS home-visit massage uses a dedicated tested service list, while nail art reads the live studio pricelist; why: visit bundles must not overwrite studio prices and nail prices must stay in sync.
+- Home-visit orders keep the durable booking step before an explicit WhatsApp-detail action and filter specialist choices by service category; why: saved requests survive abandoned WhatsApp messages and customers select the appropriate provider.
